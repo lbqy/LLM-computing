@@ -83,6 +83,7 @@ Nsight Compute 实际运行返回 `ERR_NVGPUCTRPERM`，宿主机设置为 `RmPro
 | [配置实验](benchmarks/tune_attention.py) | 有界离线调参、正确性检查与失败记录 |
 | [SDPA scale 诊断](benchmarks/check_sdpa_scale.py) | 默认分派、显式 MATH 与 FP32 参考对照 |
 | [REPORT.md](REPORT.md) | 作业报告与实测结论 |
+| [独立提交 PDF](output/pdf/Attention_Report.pdf) | 内嵌关键代码、调参过程与标准 FA2 对照 |
 | [TUTORIAL.md](TUTORIAL.md) | 算法推导和手动复现 |
 | [PROCESS.md](PROCESS.md) | 开发进度与交接记录 |
 

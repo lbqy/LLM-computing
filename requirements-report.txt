@@ -1,0 +1,4 @@
+# Build the standalone report PDF with scripts/build_report_pdf.py.
+reportlab>=4
+matplotlib>=3.7
+pillow>=10

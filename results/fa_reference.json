@@ -1,0 +1,749 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-5.15.0-25-generic-x86_64-with-glibc2.35",
+    "torch": "2.8.0+cu128",
+    "triton": "3.4.0",
+    "cuda_runtime": "12.8",
+    "nvidia_driver": "570.124.04",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "compute_capability": [
+      8,
+      9
+    ],
+    "gpu_memory_bytes": 25262096384,
+    "multiprocessor_count": 128
+  },
+  "timer": "CUDA graph replay",
+  "results": [
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        128,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 22.881424382047836,
+      "p20_us": 21.51875161224941,
+      "p80_us": 22.90521787247568,
+      "tflops": 23.463177074815974,
+      "effective_gbs": 366.61214179399957
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        128,
+        64
+      ],
+      "backend": "fused_initial",
+      "median_us": 6.51550673867129,
+      "p20_us": 6.512522399871871,
+      "p80_us": 6.522048763555107,
+      "tflops": 82.39894969542834,
+      "effective_gbs": 1287.4835889910678
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        128,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 6.520571088470709,
+      "p20_us": 6.514888176186349,
+      "p80_us": 6.524749657195233,
+      "tflops": 82.33495267757506,
+      "effective_gbs": 1286.4836355871105
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        128,
+        64
+      ],
+      "backend": "flash_v2",
+      "median_us": 6.566236094381198,
+      "p20_us": 6.557970422199676,
+      "p80_us": 6.56785969088926,
+      "tflops": 81.76235278219839,
+      "effective_gbs": 1277.5367622218498
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        512,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 468.6373489162933,
+      "p20_us": 468.5834550179576,
+      "p80_us": 468.9300826375519,
+      "tflops": 18.329598807828503,
+      "effective_gbs": 71.59999534308008
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        512,
+        64
+      ],
+      "backend": "fused_initial",
+      "median_us": 66.31501817638546,
+      "p20_us": 66.1510514113117,
+      "p80_us": 66.45950979908254,
+      "tflops": 129.53226626813841,
+      "effective_gbs": 505.98541510991566
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        512,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 60.66086178734189,
+      "p20_us": 59.576234363374255,
+      "p80_us": 61.90368442009565,
+      "tflops": 141.6058779730766,
+      "effective_gbs": 553.1479608323303
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        512,
+        64
+      ],
+      "backend": "flash_v2",
+      "median_us": 63.111985732748025,
+      "p20_us": 62.89654133330574,
+      "p80_us": 63.12387475005771,
+      "tflops": 136.10623231496248,
+      "effective_gbs": 531.6649699803221
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 2037.4682744344072,
+      "p20_us": 2037.1918678283691,
+      "p80_us": 2038.7515385945635,
+      "tflops": 16.863937858143153,
+      "effective_gbs": 32.937378629185844
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "fused_initial",
+      "median_us": 239.07087316465137,
+      "p20_us": 236.5042298283409,
+      "p80_us": 241.8118385813344,
+      "tflops": 143.72197630422332,
+      "effective_gbs": 280.7069849691862
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 234.8086295245211,
+      "p20_us": 222.10619625629195,
+      "p80_us": 234.88879107788904,
+      "tflops": 146.3308160248506,
+      "effective_gbs": 285.8023750485363
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "flash_v2",
+      "median_us": 238.6679916196206,
+      "p20_us": 238.3364860738861,
+      "p80_us": 238.7411669803072,
+      "tflops": 143.96458500711384,
+      "effective_gbs": 281.1808300920192
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        2048,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 8214.656194051107,
+      "p20_us": 8213.419850667318,
+      "p80_us": 8215.301767985025,
+      "tflops": 16.730944086440353,
+      "effective_gbs": 16.33881258441441
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        2048,
+        64
+      ],
+      "backend": "fused_initial",
+      "median_us": 945.6138610839844,
+      "p20_us": 937.3228564704817,
+      "p80_us": 950.1633948886517,
+      "tflops": 145.3436324573857,
+      "effective_gbs": 141.9371410716657
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        2048,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 941.5414442709827,
+      "p20_us": 939.1077724071818,
+      "p80_us": 942.2105281724841,
+      "tflops": 145.97228226997095,
+      "effective_gbs": 142.5510569042685
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        2048,
+        64
+      ],
+      "backend": "flash_v2",
+      "median_us": 966.5708354875153,
+      "p20_us": 962.3563130696615,
+      "p80_us": 973.443842869179,
+      "tflops": 142.19232406560153,
+      "effective_gbs": 138.859691470314
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        2,
+        8,
+        1024,
+        128
+      ],
+      "backend": "baseline",
+      "median_us": 188.30838012695312,
+      "p20_us": 188.20768127441406,
+      "p80_us": 188.44892272949218,
+      "tflops": 45.61631609920316,
+      "effective_gbs": 89.09436738125616
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        2,
+        8,
+        1024,
+        128
+      ],
+      "backend": "fused_initial",
+      "median_us": 96.22650600164923,
+      "p20_us": 96.12574203990259,
+      "p80_us": 96.32713234696327,
+      "tflops": 89.2678633873787,
+      "effective_gbs": 174.35129567847403
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        2,
+        8,
+        1024,
+        128
+      ],
+      "backend": "optimized",
+      "median_us": 58.47440923070878,
+      "p20_us": 58.25655455895684,
+      "p80_us": 59.457610684190776,
+      "tflops": 146.90075034548374,
+      "effective_gbs": 286.91552801852293
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        2,
+        8,
+        1024,
+        128
+      ],
+      "backend": "flash_v2",
+      "median_us": 62.37993494930698,
+      "p20_us": 62.35531409418313,
+      "p80_us": 62.411722526576405,
+      "tflops": 137.70348749129997,
+      "effective_gbs": 268.9521240064453
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        1024,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 15.044321293584705,
+      "p20_us": 15.041740629002879,
+      "p80_us": 15.04848345287899,
+      "tflops": 0.01744179713257615,
+      "effective_gbs": 17.458813520022566
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        1024,
+        64
+      ],
+      "backend": "split_initial",
+      "median_us": 5.728162590985818,
+      "p20_us": 5.72727242150721,
+      "p80_us": 5.7300644308714235,
+      "tflops": 0.04580875557075291,
+      "effective_gbs": 45.85344703960243
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        1024,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 5.726704489713335,
+      "p20_us": 5.7248542986796185,
+      "p80_us": 5.777639274094288,
+      "tflops": 0.04582041913832629,
+      "effective_gbs": 45.865121986266125
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        1024,
+        64
+      ],
+      "backend": "flash_v2_precat",
+      "median_us": 8.16919083043963,
+      "p20_us": 8.168331711093987,
+      "p80_us": 8.171512224611355,
+      "tflops": 0.03212068434272073,
+      "effective_gbs": 32.15202159573802
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        1024,
+        64
+      ],
+      "backend": "flash_v2_concat",
+      "median_us": 10.740938287532025,
+      "p20_us": 10.739892747139589,
+      "p80_us": 10.744289737646818,
+      "tflops": 0.02442989550592534,
+      "effective_gbs": 24.453729550321363
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        16384,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 218.60345344711507,
+      "p20_us": 218.57886629482726,
+      "p80_us": 218.62282101803416,
+      "tflops": 0.01918798598035303,
+      "effective_gbs": 19.189157050599007
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        16384,
+        64
+      ],
+      "backend": "split_initial",
+      "median_us": 17.02289873053877,
+      "p20_us": 17.018346257692997,
+      "p80_us": 17.026553813479676,
+      "tflops": 0.2464069173174975,
+      "effective_gbs": 246.42195588431576
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        16384,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 6.32925526439624,
+      "p20_us": 6.326109267409386,
+      "p80_us": 6.331142363779869,
+      "tflops": 0.6627256801594851,
+      "effective_gbs": 662.7661272562297
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        16384,
+        64
+      ],
+      "backend": "flash_v2_precat",
+      "median_us": 15.684360489207537,
+      "p20_us": 15.683631491380893,
+      "p80_us": 15.687000037707225,
+      "tflops": 0.26743583220280426,
+      "effective_gbs": 267.4521541943943
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        16384,
+        64
+      ],
+      "backend": "flash_v2_concat",
+      "median_us": 23.059159913244663,
+      "p20_us": 23.05689255044564,
+      "p80_us": 23.068615395585663,
+      "tflops": 0.18190428514226742,
+      "effective_gbs": 181.9153870211287
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 15.815084925682807,
+      "p20_us": 15.811793717176146,
+      "p80_us": 15.816780425327092,
+      "tflops": 2.123744523524896,
+      "effective_gbs": 2125.816469401506
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "split_initial",
+      "median_us": 12.391626278509912,
+      "p20_us": 12.386110990627552,
+      "p80_us": 12.396986794605265,
+      "tflops": 2.7104755457520824,
+      "effective_gbs": 2713.119912138182
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 11.799685978046183,
+      "p20_us": 11.798167581343574,
+      "p80_us": 11.80698725954896,
+      "tflops": 2.846448631132253,
+      "effective_gbs": 2849.225654187016
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "flash_v2_precat",
+      "median_us": 28.389182551775583,
+      "p20_us": 28.377366108508188,
+      "p80_us": 28.393282500752537,
+      "tflops": 1.1830985248956847,
+      "effective_gbs": 1184.2527673589975
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "backend": "flash_v2_concat",
+      "median_us": 62.11761968487915,
+      "p20_us": 62.08682635790258,
+      "p80_us": 62.14506595583277,
+      "tflops": 0.5407032685796216,
+      "effective_gbs": 541.2307839636017
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        16384,
+        64
+      ],
+      "backend": "baseline",
+      "median_us": 564.050089229237,
+      "p20_us": 564.0283151106402,
+      "p80_us": 564.0826658769087,
+      "tflops": 0.9518723429929211,
+      "effective_gbs": 951.9304371243214
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        16384,
+        64
+      ],
+      "backend": "split_initial",
+      "median_us": 565.2152624997226,
+      "p20_us": 565.2004935524681,
+      "p80_us": 565.3085361827503,
+      "tflops": 0.9499100884599051,
+      "effective_gbs": 949.9680628321028
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        16384,
+        64
+      ],
+      "backend": "optimized",
+      "median_us": 564.434289932251,
+      "p20_us": 564.4174229015005,
+      "p80_us": 564.4831744107333,
+      "tflops": 0.9512244198779003,
+      "effective_gbs": 951.2824744656255
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        16384,
+        64
+      ],
+      "backend": "flash_v2_precat",
+      "median_us": 577.8914780644646,
+      "p20_us": 577.5873106125503,
+      "p80_us": 578.1410261901499,
+      "tflops": 0.9290735378176103,
+      "effective_gbs": 929.1302405053011
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        16384,
+        64
+      ],
+      "backend": "flash_v2_concat",
+      "median_us": 1797.5350813432174,
+      "p20_us": 1797.1506014737217,
+      "p80_us": 1797.6861572265627,
+      "tflops": 0.298688846505736,
+      "effective_gbs": 298.7070759135179
+    }
+  ],
+  "reference": "PyTorch 2.8 SDPA, explicitly forced FLASH_ATTENTION (FlashAttention-2)",
+  "backend_evidence": [
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        128,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        512,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        4,
+        32,
+        2048,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "prefill",
+      "shape": [
+        2,
+        8,
+        1024,
+        128
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        1024,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        1,
+        1,
+        16384,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        1024,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    },
+    {
+      "stage": "decode",
+      "shape": [
+        4,
+        32,
+        16384,
+        64
+      ],
+      "operators": [
+        "aten::scaled_dot_product_attention",
+        "aten::_scaled_dot_product_flash_attention",
+        "aten::_flash_attention_forward"
+      ]
+    }
+  ]
+}

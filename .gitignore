@@ -171,6 +171,7 @@ CODEX.md
 tmp/
 !requirements.txt
 !requirements-*.txt
+!output/pdf/Attention_Report.pdf
 !results/*.log
 *.txt
 *.sqlite
@@ -195,5 +196,6 @@ tmp/
 !results/*.csv
 !results/*.png
 !homework_pdf/*.pdf
+!output/pdf/Attention_Report.pdf
 !requirements.txt
 !requirements-*.txt

@@ -18,3 +18,10 @@
 - `REPORT.md`、`TUTORIAL.md` 与两套性能图已完成并核对原始数据；负 scale 基准入口和 `main.py` 的两个阶段也通过补充运行。凭证文件始终不纳入 Git 或远程同步。
 - 交接入口：`python -m pytest -q tests/test_attention.py`；`python benchmarks/benchmark_attention.py`；`bash benchmarks/run_profiles.sh`。Python 可执行路径为 `/root/miniconda3/bin/python`，详见教程。
 - 尚需本人处理：核实并签署 Honor Code、填写姓名学号和提交目录名。NCU 计数器采集需宿主机管理员开放权限；课程声明的其他依赖组合未验证。
+
+## 报告重写
+
+- 按反馈重写报告为“瓶颈分析—优化假设—消融结果—反馈调整—最终对照”，说明 FA 的 IO-aware 融合、FA2 的延迟归一化及 Query 维并行，以及 decode split-KV 的区别。
+- 新增显式强制 `SDPBackend.FLASH_ATTENTION` 的标准 FA2 对照，实际执行算子已确认；数据保存为 `results/fa_reference.json`，与旧自动 SDPA 测量区分。
+- 报告嵌入关键代码、公式、消融表和最终性能表；移除环境故障、测试计数及外链。PDF 生成入口为 `scripts/build_report_pdf.py`，最终交付 `output/pdf/Attention_Report.pdf`。
+- 最终 PDF 为 6 页，已逐页渲染检查中文、公式、代码和表格；补测数据与报告数值已核对，文件内无超链接依赖。
