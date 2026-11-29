@@ -1,0 +1,11 @@
+Generating SQLite file results/decode_triton.sqlite from results/decode_triton.nsys-rep
+Processing [results/decode_triton.sqlite] with [/opt/nvidia/nsight-compute/2025.1.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]...
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+74.3,26588,5,5317.6,5311.0,5279,5407,52.6,_partial_attention
+25.7,9216,5,1843.2,1792.0,1760,2080,133.1,_merge_partials
+
+Processing [results/decode_triton.sqlite] with [/opt/nvidia/nsight-compute/2025.1.1/host/target-linux-x64/reports/cuda_api_sum.py]...
+Time (%),Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+82.3,171510,10,17151.0,12136.5,5859,71431,19720.1,cuLaunchKernelEx
+14.4,30030,1,30030.0,30030.0,30030,30030,0.0,cudaDeviceSynchronize
+3.3,6917,1,6917.0,6917.0,6917,6917,0.0,cuProfilerStart

@@ -97,11 +97,13 @@ def configuration(heads, length, dimension, baseline=False, split_size=None, blo
     if block_n is None:
         block_n = 128 if dimension <= 128 else 64
     if split_size is None:
-        target_splits = max(1, min(32, triton.cdiv(512, heads)))
+        target_splits = max(1, min(128, triton.cdiv(512, heads)))
         if length < 512 or target_splits == 1:
             split_size = length
         else:
-            split_size = max(256, triton.next_power_of_2(triton.cdiv(length, target_splits)))
+            # Base partition size on the historical cache; the extra new token
+            # must not double the power-of-two partition at exact boundaries.
+            split_size = max(256, triton.next_power_of_2(triton.cdiv(length - 1, target_splits)))
     if split_size < 1 or block_n < 1 or block_n & (block_n - 1):
         raise ValueError("split_size must be positive and block_n must be a positive power of two")
     # Boundaries are independent of BLOCK_N; masks also protect partition tails.

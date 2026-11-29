@@ -1,0 +1,139 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "created_at_utc": "2026-11-29T09:25:54.065750+00:00",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-5.15.0-25-generic-x86_64-with-glibc2.35",
+      "torch": "2.8.0+cu128",
+      "triton": "3.4.0",
+      "cuda_runtime": "12.8",
+      "nvidia_driver": "570.124.04",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "compute_capability": [
+        8,
+        9
+      ],
+      "gpu_memory_bytes": 25262096384,
+      "multiprocessor_count": 128
+    },
+    "arguments": {
+      "stage": "all",
+      "backends": [
+        "triton",
+        "triton_baseline"
+      ],
+      "shape": [
+        [
+          1,
+          2,
+          33,
+          31
+        ]
+      ],
+      "batch_size": 4,
+      "num_heads": 32,
+      "head_dim": 64,
+      "seq_lens": null,
+      "dtype": "float16",
+      "scale": -0.3,
+      "timer": "event",
+      "warmup_ms": 25,
+      "rep_ms": 100,
+      "quick": false,
+      "peak_bandwidth_gbs": null,
+      "output": "results/negative_scale_smoke"
+    },
+    "timing": "steady-state GPU milliseconds; compilation/autotuning excluded",
+    "timer_note": "triton.testing.do_bench CUDA events; standard cache flush between samples",
+    "flops_model": "4*B*H*Lq*Lkv*D; only QK and PV, excludes softmax",
+    "traffic_model": "one read of each semantic input plus one output write; excludes intermediates, reloads and concatenation",
+    "bandwidth_note": "effective GB/s and its peak ratio are model-based, not measured DRAM throughput/utilization"
+  },
+  "results": [
+    {
+      "stage": "prefill",
+      "backend": "triton",
+      "batch": 1,
+      "heads": 2,
+      "length": 33,
+      "head_dim": 31,
+      "dtype": "float16",
+      "scale": -0.3,
+      "timer": "event",
+      "median_ms": 0.005119999870657921,
+      "p20_ms": 0.005119999870657921,
+      "p80_ms": 0.005119999870657921,
+      "tflops": 0.052748438832537645,
+      "model_flops": 270072,
+      "model_io_bytes": 16368,
+      "effective_gbs": 3.1968750807598574,
+      "effective_bandwidth_pct": null,
+      "max_abs_error_vs_sdpa": 0.00048828125,
+      "timing_scope": "prefill complete attention call"
+    },
+    {
+      "stage": "prefill",
+      "backend": "triton_baseline",
+      "batch": 1,
+      "heads": 2,
+      "length": 33,
+      "head_dim": 31,
+      "dtype": "float16",
+      "scale": -0.3,
+      "timer": "event",
+      "median_ms": 0.010239999741315842,
+      "p20_ms": 0.009216000325977802,
+      "p80_ms": 0.010239999741315842,
+      "tflops": 0.026374219416268822,
+      "model_flops": 270072,
+      "model_io_bytes": 16368,
+      "effective_gbs": 1.5984375403799287,
+      "effective_bandwidth_pct": null,
+      "max_abs_error_vs_sdpa": 0.0009765625,
+      "timing_scope": "prefill complete attention call"
+    },
+    {
+      "stage": "decode",
+      "backend": "triton",
+      "batch": 1,
+      "heads": 2,
+      "length": 33,
+      "head_dim": 31,
+      "dtype": "float16",
+      "scale": -0.3,
+      "timer": "event",
+      "median_ms": 0.005119999870657921,
+      "p20_ms": 0.004095999989658594,
+      "p80_ms": 0.005119999870657921,
+      "tflops": 0.001646875041603563,
+      "model_flops": 8432,
+      "model_io_bytes": 8680,
+      "effective_gbs": 1.6953125428271971,
+      "effective_bandwidth_pct": null,
+      "max_abs_error_vs_sdpa": 0.0,
+      "timing_scope": "decode reading separate old/new KV directly"
+    },
+    {
+      "stage": "decode",
+      "backend": "triton_baseline",
+      "batch": 1,
+      "heads": 2,
+      "length": 33,
+      "head_dim": 31,
+      "dtype": "float16",
+      "scale": -0.3,
+      "timer": "event",
+      "median_ms": 0.005119999870657921,
+      "p20_ms": 0.005119999870657921,
+      "p80_ms": 0.006144000217318535,
+      "tflops": 0.001646875041603563,
+      "model_flops": 8432,
+      "model_io_bytes": 8680,
+      "effective_gbs": 1.6953125428271971,
+      "effective_bandwidth_pct": null,
+      "max_abs_error_vs_sdpa": 0.0,
+      "timing_scope": "decode reading separate old/new KV directly"
+    }
+  ]
+}

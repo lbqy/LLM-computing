@@ -1,0 +1,3 @@
+stage,batch,heads,length,head_dim,dtype,config,parameters,phase,exception_type,reason
+prefill,2,8,1024,128,float16,m64_n128_w4_s3,"{""config"": [64, 128, 4, 3]}",compile_and_launch,OutOfResources,"out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help."
+prefill,2,8,1024,128,float16,m128_n128_w8_s3,"{""config"": [128, 128, 8, 3]}",compile_and_launch,OutOfResources,"out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help."

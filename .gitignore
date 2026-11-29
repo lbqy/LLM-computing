@@ -171,6 +171,7 @@ CODEX.md
 tmp/
 !requirements.txt
 !requirements-*.txt
+!results/*.log
 *.txt
 *.sqlite
 *.nsys-rep

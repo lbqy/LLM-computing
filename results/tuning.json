@@ -1,0 +1,1450 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "created_at_utc": "2026-11-29T09:20:59.626951+00:00",
+    "environment": {
+      "python": "3.12.3",
+      "platform": "Linux-5.15.0-25-generic-x86_64-with-glibc2.35",
+      "torch": "2.8.0+cu128",
+      "triton": "3.4.0",
+      "cuda_runtime": "12.8",
+      "nvidia_driver": "570.124.04",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "compute_capability": [
+        8,
+        9
+      ],
+      "gpu_memory_bytes": 25262096384,
+      "multiprocessor_count": 128
+    },
+    "arguments": {
+      "stage": "all",
+      "shape": null,
+      "dtype": "float16",
+      "rep_ms": 60,
+      "output": "results/tuning"
+    },
+    "timer": "triton.testing.do_bench_cudagraph; warmed CUDA graph replay",
+    "timing_scope": "Preallocated output; decode partial-buffer allocation remains inside the callable. GPU partial accesses and merge kernels are included; Python allocation and launch overhead, compilation and correctness checks are excluded from graph replay.",
+    "correctness": "Compared with PyTorch SDPA before every configuration is timed",
+    "failure_policy": "Invalid configurations are omitted from results and logged in failures"
+  },
+  "results": [
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m32_n64_w4_s3",
+      "parameters": {
+        "config": [
+          32,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.09375083721903685,
+      "p20_ms": 0.09287612461807704,
+      "p80_ms": 0.09436751387693701,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m64_n64_w4_s3",
+      "parameters": {
+        "config": [
+          64,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.06626001600871423,
+      "p20_ms": 0.06620255082440464,
+      "p80_ms": 0.06645266482208215,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m64_n64_w4_s2",
+      "parameters": {
+        "config": [
+          64,
+          64,
+          4,
+          2
+        ]
+      },
+      "median_ms": 0.06509754971034809,
+      "p20_ms": 0.0649640208628767,
+      "p80_ms": 0.0653412273041655,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m64_n128_w4_s3",
+      "parameters": {
+        "config": [
+          64,
+          128,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.07311200102170308,
+      "p20_ms": 0.072843732436498,
+      "p80_ms": 0.07375544905662537,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m128_n64_w4_s3",
+      "parameters": {
+        "config": [
+          128,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.06084991696093856,
+      "p20_ms": 0.058903202563848886,
+      "p80_ms": 0.06218178692985984,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m128_n64_w8_s3",
+      "parameters": {
+        "config": [
+          128,
+          64,
+          8,
+          3
+        ]
+      },
+      "median_ms": 0.06457762685163468,
+      "p20_ms": 0.06423601850901685,
+      "p80_ms": 0.06516920358424375,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 512,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m128_n128_w8_s3",
+      "parameters": {
+        "config": [
+          128,
+          128,
+          8,
+          3
+        ]
+      },
+      "median_ms": 0.06578338604706985,
+      "p20_ms": 0.0657631388077369,
+      "p80_ms": 0.06585452281511747,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m32_n64_w4_s3",
+      "parameters": {
+        "config": [
+          32,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 1.3080015182495117,
+      "p20_ms": 1.301196815854027,
+      "p80_ms": 1.3233639308384486,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m64_n64_w4_s3",
+      "parameters": {
+        "config": [
+          64,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.9441523779006231,
+      "p20_ms": 0.9416801331535218,
+      "p80_ms": 0.9483471340603299,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m64_n64_w4_s2",
+      "parameters": {
+        "config": [
+          64,
+          64,
+          4,
+          2
+        ]
+      },
+      "median_ms": 0.9674504707599508,
+      "p20_ms": 0.9664970792573074,
+      "p80_ms": 0.9744913561590787,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m64_n128_w4_s3",
+      "parameters": {
+        "config": [
+          64,
+          128,
+          4,
+          3
+        ]
+      },
+      "median_ms": 1.0554697172982352,
+      "p20_ms": 1.0482651574271067,
+      "p80_ms": 1.059733922140939,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m128_n64_w4_s3",
+      "parameters": {
+        "config": [
+          128,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.9292879998683929,
+      "p20_ms": 0.9271903991699219,
+      "p80_ms": 0.9297536253929138,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m128_n64_w8_s3",
+      "parameters": {
+        "config": [
+          128,
+          64,
+          8,
+          3
+        ]
+      },
+      "median_ms": 0.9828924728652177,
+      "p20_ms": 0.9712518336409228,
+      "p80_ms": 0.9859141333628509,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 4,
+      "heads": 32,
+      "length": 2048,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "m128_n128_w8_s3",
+      "parameters": {
+        "config": [
+          128,
+          128,
+          8,
+          3
+        ]
+      },
+      "median_ms": 0.9760423978169759,
+      "p20_ms": 0.9678950246175131,
+      "p80_ms": 0.990204569498698,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m32_n64_w4_s3",
+      "parameters": {
+        "config": [
+          32,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.09604650706589318,
+      "p20_ms": 0.0959801419471953,
+      "p80_ms": 0.09608132320222995,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m64_n64_w4_s3",
+      "parameters": {
+        "config": [
+          64,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.08002225215312336,
+      "p20_ms": 0.07989325702439097,
+      "p80_ms": 0.0801129761591077,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m64_n64_w4_s2",
+      "parameters": {
+        "config": [
+          64,
+          64,
+          4,
+          2
+        ]
+      },
+      "median_ms": 0.08307145081876173,
+      "p20_ms": 0.08302691436461965,
+      "p80_ms": 0.08311715733169316,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m128_n64_w4_s3",
+      "parameters": {
+        "config": [
+          128,
+          64,
+          4,
+          3
+        ]
+      },
+      "median_ms": 0.09316355427994896,
+      "p20_ms": 0.09300994994922188,
+      "p80_ms": 0.09328967329031362,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m128_n64_w8_s3",
+      "parameters": {
+        "config": [
+          128,
+          64,
+          8,
+          3
+        ]
+      },
+      "median_ms": 0.05905901025842737,
+      "p20_ms": 0.058569463659215865,
+      "p80_ms": 0.059927208794487846,
+      "max_abs_error_vs_sdpa": 0.000244140625
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "baseline",
+      "parameters": {
+        "baseline": true,
+        "resolved": {
+          "partition": 1025,
+          "splits": 1,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.015101702833698612,
+      "p20_ms": 0.015094045865333687,
+      "p80_ms": 0.015108083418810949,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "default",
+      "parameters": {
+        "resolved": {
+          "partition": 256,
+          "splits": 5,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.00572285488540051,
+      "p20_ms": 0.00572152483697031,
+      "p80_ms": 0.00572456163518569,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "single_n128",
+      "parameters": {
+        "split_size": 1025,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1025,
+          "splits": 1,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.011334955038601238,
+      "p20_ms": 0.0113305526383496,
+      "p80_ms": 0.011339549695031119,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n64",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 64,
+        "resolved": {
+          "partition": 256,
+          "splits": 5,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.006528119710809834,
+      "p20_ms": 0.006527162021961694,
+      "p80_ms": 0.0065348250493476945,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n128",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 128,
+        "resolved": {
+          "partition": 256,
+          "splits": 5,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.005721707268507816,
+      "p20_ms": 0.005716267680855189,
+      "p80_ms": 0.005727528681403992,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n64",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 64,
+        "resolved": {
+          "partition": 512,
+          "splits": 3,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.011008747828854094,
+      "p20_ms": 0.011003762628690874,
+      "p80_ms": 0.011013533936735485,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n128",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 128,
+        "resolved": {
+          "partition": 512,
+          "splits": 3,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.009408250977011288,
+      "p20_ms": 0.00940673884223489,
+      "p80_ms": 0.009413164176192939,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n64",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 64,
+        "resolved": {
+          "partition": 1024,
+          "splits": 2,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.019760252262777826,
+      "p20_ms": 0.019757779970585247,
+      "p80_ms": 0.01977166199750555,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n128",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1024,
+          "splits": 2,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.01677817780911309,
+      "p20_ms": 0.016775016320766525,
+      "p80_ms": 0.016785924784818246,
+      "max_abs_error_vs_sdpa": 6.103515625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "baseline",
+      "parameters": {
+        "baseline": true,
+        "resolved": {
+          "partition": 16385,
+          "splits": 1,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.21890719207651888,
+      "p20_ms": 0.21888168670318942,
+      "p80_ms": 0.21894470885559753,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "default",
+      "parameters": {
+        "resolved": {
+          "partition": 1024,
+          "splits": 17,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.017004093957554048,
+      "p20_ms": 0.016998785380256502,
+      "p80_ms": 0.01701828168317128,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "single_n128",
+      "parameters": {
+        "split_size": 16385,
+        "block_n": 128,
+        "resolved": {
+          "partition": 16385,
+          "splits": 1,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.1552453339099884,
+      "p20_ms": 0.15522559682528178,
+      "p80_ms": 0.15528373718261718,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n64",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 64,
+        "resolved": {
+          "partition": 256,
+          "splits": 65,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.007189061117510423,
+      "p20_ms": 0.007180491237775654,
+      "p80_ms": 0.0071970495940945674,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n128",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 128,
+        "resolved": {
+          "partition": 256,
+          "splits": 65,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.006340325454185749,
+      "p20_ms": 0.006338348388671875,
+      "p80_ms": 0.006352471976444639,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n64",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 64,
+        "resolved": {
+          "partition": 512,
+          "splits": 33,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.011537051427932012,
+      "p20_ms": 0.011533556075323196,
+      "p80_ms": 0.011544868832542783,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n128",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 128,
+        "resolved": {
+          "partition": 512,
+          "splits": 33,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.010503992226852374,
+      "p20_ms": 0.01050157014671766,
+      "p80_ms": 0.010509708047251489,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n64",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 64,
+        "resolved": {
+          "partition": 1024,
+          "splits": 17,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.020304740639164168,
+      "p20_ms": 0.020298563613185903,
+      "p80_ms": 0.020336030370039906,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 1,
+      "heads": 1,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n128",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1024,
+          "splits": 17,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.017009263086800622,
+      "p20_ms": 0.01699727131096566,
+      "p80_ms": 0.017012505229182805,
+      "max_abs_error_vs_sdpa": 1.52587890625e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "baseline",
+      "parameters": {
+        "baseline": true,
+        "resolved": {
+          "partition": 1025,
+          "splits": 1,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.015855364815679153,
+      "p20_ms": 0.015809507827647843,
+      "p80_ms": 0.01587085844068578,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "default",
+      "parameters": {
+        "resolved": {
+          "partition": 512,
+          "splits": 3,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.012393105281749294,
+      "p20_ms": 0.012385093044639778,
+      "p80_ms": 0.01239826180426951,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "single_n128",
+      "parameters": {
+        "split_size": 1025,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1025,
+          "splits": 1,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.012647119818875585,
+      "p20_ms": 0.01264429078538962,
+      "p80_ms": 0.012651835121232448,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n64",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 64,
+        "resolved": {
+          "partition": 256,
+          "splits": 5,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.011796917202523603,
+      "p20_ms": 0.011786292278888388,
+      "p80_ms": 0.011803287516729415,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n128",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 128,
+        "resolved": {
+          "partition": 256,
+          "splits": 5,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.011767280925075852,
+      "p20_ms": 0.011762485486105465,
+      "p80_ms": 0.011772803213648224,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n64",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 64,
+        "resolved": {
+          "partition": 512,
+          "splits": 3,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.014452297883029257,
+      "p20_ms": 0.014446024305971021,
+      "p80_ms": 0.014455072796648118,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n128",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 128,
+        "resolved": {
+          "partition": 512,
+          "splits": 3,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.012406373533144412,
+      "p20_ms": 0.012399052023998321,
+      "p80_ms": 0.01241388436036743,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n64",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 64,
+        "resolved": {
+          "partition": 1024,
+          "splits": 2,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.020820917734285682,
+      "p20_ms": 0.02081791994048328,
+      "p80_ms": 0.0208334052853468,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 1024,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n128",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1024,
+          "splits": 2,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.01746106677585178,
+      "p20_ms": 0.01745692394397877,
+      "p80_ms": 0.017471692473800097,
+      "max_abs_error_vs_sdpa": 0.0001220703125
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "baseline",
+      "parameters": {
+        "baseline": true,
+        "resolved": {
+          "partition": 16385,
+          "splits": 1,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.563982477727926,
+      "p20_ms": 0.5639552494264999,
+      "p80_ms": 0.5640308092225272,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "default",
+      "parameters": {
+        "resolved": {
+          "partition": 8192,
+          "splits": 3,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.5650822230747767,
+      "p20_ms": 0.5650705028715588,
+      "p80_ms": 0.5651602390834264,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "single_n128",
+      "parameters": {
+        "split_size": 16385,
+        "block_n": 128,
+        "resolved": {
+          "partition": 16385,
+          "splits": 1,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.563156523794498,
+      "p20_ms": 0.5631188662546985,
+      "p80_ms": 0.5632115849908793,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n64",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 64,
+        "resolved": {
+          "partition": 256,
+          "splits": 65,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.576765504855554,
+      "p20_ms": 0.5767247468522452,
+      "p80_ms": 0.57693354041831,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split256_n128",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 128,
+        "resolved": {
+          "partition": 256,
+          "splits": 65,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.5769693319079945,
+      "p20_ms": 0.5769494436319592,
+      "p80_ms": 0.5770587884106683,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n64",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 64,
+        "resolved": {
+          "partition": 512,
+          "splits": 33,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.5719187626471887,
+      "p20_ms": 0.5719039990351751,
+      "p80_ms": 0.5720260986915001,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split512_n128",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 128,
+        "resolved": {
+          "partition": 512,
+          "splits": 33,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.5716233803675725,
+      "p20_ms": 0.5715495256277231,
+      "p80_ms": 0.5718784112196702,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n64",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 64,
+        "resolved": {
+          "partition": 1024,
+          "splits": 17,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.5676178341820126,
+      "p20_ms": 0.5675573585146949,
+      "p80_ms": 0.567732914515904,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 4,
+      "heads": 32,
+      "length": 16384,
+      "head_dim": 64,
+      "dtype": "float16",
+      "config": "split1024_n128",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1024,
+          "splits": 17,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.5676422119140625,
+      "p20_ms": 0.5675768679664248,
+      "p80_ms": 0.5676802280970982,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "baseline",
+      "parameters": {
+        "baseline": true,
+        "resolved": {
+          "partition": 8193,
+          "splits": 1,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.17210451026872403,
+      "p20_ms": 0.1721018488007474,
+      "p80_ms": 0.1721065807893786,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "default",
+      "parameters": {
+        "resolved": {
+          "partition": 512,
+          "splits": 17,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.02248175528741652,
+      "p20_ms": 0.022469643623598157,
+      "p80_ms": 0.022603973470708378,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "single_n128",
+      "parameters": {
+        "split_size": 8193,
+        "block_n": 128,
+        "resolved": {
+          "partition": 8193,
+          "splits": 1,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.11644439921220455,
+      "p20_ms": 0.11642939797119618,
+      "p80_ms": 0.11646106219804916,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "split256_n64",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 64,
+        "resolved": {
+          "partition": 256,
+          "splits": 33,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.021314056381626742,
+      "p20_ms": 0.021279058112838135,
+      "p80_ms": 0.021370715964966414,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "split256_n128",
+      "parameters": {
+        "split_size": 256,
+        "block_n": 128,
+        "resolved": {
+          "partition": 256,
+          "splits": 33,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.021107297817259344,
+      "p20_ms": 0.021081111631320634,
+      "p80_ms": 0.021126449381122153,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "split512_n64",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 64,
+        "resolved": {
+          "partition": 512,
+          "splits": 17,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.024521531788169917,
+      "p20_ms": 0.02451535894515667,
+      "p80_ms": 0.024561111639577447,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "split512_n128",
+      "parameters": {
+        "split_size": 512,
+        "block_n": 128,
+        "resolved": {
+          "partition": 512,
+          "splits": 17,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.02254605394156258,
+      "p20_ms": 0.022489870283936578,
+      "p80_ms": 0.022645276154382273,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "split1024_n64",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 64,
+        "resolved": {
+          "partition": 1024,
+          "splits": 9,
+          "block_n": 64
+        }
+      },
+      "median_ms": 0.036247977605814205,
+      "p20_ms": 0.03624281209896209,
+      "p80_ms": 0.03626169924777248,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    },
+    {
+      "stage": "decode",
+      "batch": 2,
+      "heads": 8,
+      "length": 8192,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "split1024_n128",
+      "parameters": {
+        "split_size": 1024,
+        "block_n": 128,
+        "resolved": {
+          "partition": 1024,
+          "splits": 9,
+          "block_n": 128
+        }
+      },
+      "median_ms": 0.03325888558217158,
+      "p20_ms": 0.03324936953457919,
+      "p80_ms": 0.03326468425761919,
+      "max_abs_error_vs_sdpa": 3.0517578125e-05
+    }
+  ],
+  "failures": [
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m64_n128_w4_s3",
+      "parameters": {
+        "config": [
+          64,
+          128,
+          4,
+          3
+        ]
+      },
+      "phase": "compile_and_launch",
+      "exception_type": "OutOfResources",
+      "reason": "out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help."
+    },
+    {
+      "stage": "prefill",
+      "batch": 2,
+      "heads": 8,
+      "length": 1024,
+      "head_dim": 128,
+      "dtype": "float16",
+      "config": "m128_n128_w8_s3",
+      "parameters": {
+        "config": [
+          128,
+          128,
+          8,
+          3
+        ]
+      },
+      "phase": "compile_and_launch",
+      "exception_type": "OutOfResources",
+      "reason": "out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help."
+    }
+  ]
+}

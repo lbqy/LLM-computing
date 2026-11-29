@@ -42,18 +42,33 @@ python -m pytest -q tests/test_attention.py
 `triton_baseline` 与 `triton` 分别用于比较优化前后的自定义实现。
 保留的 CUDA/NineToothed 目录属于原框架，本次实现与验收使用 Triton。
 
+本次 RTX 4090 验证中，80 项正确性测试全部通过。Torch 2.8 默认 SDPA 在部分
+shape/dtype 的非正 `scale` 下会返回 NaN；测试对这些合法 scale 显式使用 SDPA MATH
+后端，并继续对照 FP32 数学结果。独立诊断保留默认后端的原始行为：
+
+```bash
+python benchmarks/check_sdpa_scale.py --output results/sdpa_scale.json
+```
+
 ## 性能测量
 
 ```bash
 python benchmarks/benchmark_attention.py --quick --output results/quick
 python benchmarks/benchmark_attention.py --stage prefill --output results/prefill
 python benchmarks/benchmark_attention.py --stage decode --output results/decode
+python benchmarks/tune_attention.py --stage all --output results/tuning
 ```
 
 脚本输出 CSV/JSON，记录预热后的延迟、TFLOPS、有效带宽、误差及环境信息。
 编译不计入稳态时间；默认使用 CUDA event 计时，可通过 `--timer cudagraph` 另测图重放。
 decode 同时区分含拼接的 `torch_sdpa` 和不含拼接的 `torch_sdpa_precat`。
-有效带宽来自输入输出字节模型，实际 DRAM 利用率需查看 Nsight Compute 数据。
+有界调参实验共尝试 66 组配置，64 组通过，2 组因共享内存超限被记录为失败。
+它是独立实验脚本；默认算子采用确定的配置规则，不在运行时做 autotune。
+
+有效带宽来自输入输出字节模型。本次 Nsight Systems 时间线已成功采集；
+Nsight Compute 实际运行返回 `ERR_NVGPUCTRPERM`，宿主机设置为 `RmProfilingAdminOnly=1`，
+因此没有可报告的 DRAM/SM 硬件计数器数据。该权限需由宿主机管理员处理，不能在容器内修复。
+完整复现命令及限制见 [教程](TUTORIAL.md)。
 
 ## 文件导航
 
@@ -65,6 +80,8 @@ decode 同时区分含拼接的 `torch_sdpa` 和不含拼接的 `torch_sdpa_prec
 | [decode kernel](ops/triton/kernels/scaled_dot_product_attention_decode.py) | 顺序基线、分段计算、稳定合并 |
 | [tests](tests/test_attention.py) | dtype、边界、scale、稳定性与输入不变性检查 |
 | [profiling 入口](benchmarks/profile_attention.py) | 排除预热与编译的 Nsight 采集区间 |
+| [配置实验](benchmarks/tune_attention.py) | 有界离线调参、正确性检查与失败记录 |
+| [SDPA scale 诊断](benchmarks/check_sdpa_scale.py) | 默认分派、显式 MATH 与 FP32 参考对照 |
 | [REPORT.md](REPORT.md) | 作业报告与实测结论 |
 | [TUTORIAL.md](TUTORIAL.md) | 算法推导和手动复现 |
 | [PROCESS.md](PROCESS.md) | 开发进度与交接记录 |

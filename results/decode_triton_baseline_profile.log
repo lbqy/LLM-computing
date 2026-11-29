@@ -1,0 +1,40 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-5.15.0-25-generic-x86_64-with-glibc2.35",
+    "torch": "2.8.0+cu128",
+    "triton": "3.4.0",
+    "cuda_runtime": "12.8",
+    "nvidia_driver": "570.124.04",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "compute_capability": [
+      8,
+      9
+    ],
+    "gpu_memory_bytes": 25262096384,
+    "multiprocessor_count": 128
+  },
+  "workload": {
+    "stage": "decode",
+    "backend": "triton_baseline",
+    "shape": [
+      1,
+      1,
+      16384,
+      64
+    ],
+    "dtype": "float16",
+    "scale": null,
+    "warmup": 10,
+    "iterations": 5
+  },
+  "timing_scope": "decode reading separate old/new KV directly"
+}
+Capture range started in the application.
+Capture range ended in the application.
+Generating '/tmp/nsys-report-cfff.qdstrm'
+[1/1] [0%                          ] decode_triton_baseline.nsys-repProcessing events...
+[1/1] [0%                          ] decode_triton_baseline.nsys-rep[1/1] [6%                          ] decode_triton_baseline.nsys-rep[1/1] [===========51%              ] decode_triton_baseline.nsys-rep[1/1] [=======================96%  ] decode_triton_baseline.nsys-rep[1/1] [========================100%] decode_triton_baseline.nsys-rep[1/1] [========================100%] decode_triton_baseline.nsys-rep
+Profiled 5 attention call(s) inside CUDA profiler/NVTX range.
+Generated:
+    /root/attention_triton_hw2/results/decode_triton_baseline.nsys-rep

@@ -84,10 +84,23 @@ python -m pytest -q tests/test_attention.py
 ```
 
 `main.py` 会检查输出并打印预热后的微秒延迟；断言失败会终止运行。
-完整测试对照 FP32 数学实现和 PyTorch SDPA，覆盖 FP16/BF16/FP32、tile 尾部、
+本次 RTX 4090 上 80 项测试全部通过。完整测试对照 FP32 数学实现和 PyTorch SDPA，覆盖 FP16/BF16/FP32、tile 尾部、
 非二次幂 D、正负及零 scale、空历史缓存、大 logits 和输入不变性。
 具体容差写在测试文件中；不能把 FP16/BF16 累加顺序差异当作逐位相等问题。
 修改 kernel 后先通过测试，再比较性能。
+
+本次环境还发现一个参考后端问题：Torch 2.8 默认 SDPA 在部分 shape/dtype 的零或负
+`scale` 下返回 NaN，而相同输入的 FP32 数学表达式和显式 MATH 后端正常。
+因此测试对 `scale <= 0` 显式选择 `sdpa_kernel(SDPBackend.MATH)`，仍保留合法非正
+scale 的全部检查，并未修改 Triton 结果去匹配 NaN。默认分派的异常另用脚本独立记录：
+
+```bash
+python benchmarks/check_sdpa_scale.py --output results/sdpa_scale.json
+```
+
+此次诊断中，默认后端的 18 组结果有 5 组非有限，MATH 后端的 18 组均有限。
+这是当前环境和诊断输入的实测现象，不表示所有 Torch 版本或所有非正 scale 都有问题。
+JSON 保存 dtype、shape、scale、NaN 数量和误差；诊断不会静默替换默认后端。
 
 ## 4. Prefill：从三个 kernel 到融合计算
 
@@ -127,6 +140,11 @@ FP32 输入使用 `tf32x3`，见 [Triton dot API](https://triton-lang.org/main/p
 不能只把越界 Key 加载为零而保留零分数，否则 softmax 会给不存在的 token 分配概率。
 宽度超过 256 的 head 使用自定义分块三核路径，避免融合 tile 超出共享内存容量。
 
+离线实验后，默认配置对 `L >= 512` 的常见形状加大 Query tile：
+`D <= 64` 使用 `(M,N,warps,stages)=(128,64,4,3)`，
+`64 < D <= 128` 使用 `(128,64,8,3)`。短序列和更宽 head 保留较小 tile。
+这些选择写在 `configuration()`，不会在用户调用时搜索参数。
+
 ## 5. Decode：切分 KV 并稳定合并
 
 decode 只有一行 Q，运算主要是点积与向量加权求和。
@@ -149,6 +167,11 @@ KV 索引小于 T 时读取历史缓存，等于 T 时读取新 token，越过 p
 这一处理既避免 `torch.cat`，也确保新 token 只参与一次。
 短序列使用单 partition，省去中间缓冲和第二个 kernel 的启动成本。
 分段过多会增加合并和调度开销，因此“更多 program”不保证总是更快。
+
+当前规则根据 `B×H` 估计目标并行度，目标 split 数不超过 128。
+每段长度以历史长度 `T`（代码中的 `length - 1`）计算，再向二次幂取整，
+避免新增的一个 token 恰好越过边界、把整段长度翻倍。最终仍按 `T+1` 计算实际分段数，
+所以新 token 必要时可以单独落在最后一段。
 
 ## 6. 复现性能数据并读懂口径
 
@@ -202,8 +225,26 @@ python benchmarks/benchmark_attention.py --stage decode --timer cudagraph --outp
 并添加 `attention/<stage>/<backend>` NVTX 范围。默认采集一次完整 Attention 调用，
 split decode 会包含 partial 和 merge 两个 kernel。
 
-服务器上的 Nsight Compute 路径为 `/opt/nvidia/nsight-compute/2025.1.1/ncu`。
-以下命令分别采集 prefill 与 decode；将 `--backend` 改为 `triton_baseline` 可对照基线：
+本次 Nsight Systems 已实际成功采集时间线，其可执行文件位于
+`/opt/nvidia/nsight-compute/2025.1.1/host/target-linux-x64/nsys`：
+
+```bash
+mkdir -p results
+NSYS=/opt/nvidia/nsight-compute/2025.1.1/host/target-linux-x64/nsys
+"$NSYS" profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --capture-range=cudaProfilerApi --capture-range-end=stop -o results/decode_nsys python benchmarks/profile_attention.py --stage decode --backend triton --shape 1,1,16384,64 --iterations 10
+"$NSYS" stats results/decode_nsys.nsys-rep
+```
+
+将 `--stage`、`--backend` 和 `--shape` 改为对应实验，可以比较基线/优化版本的 kernel
+数量、主核与合并核耗时及 CUDA 调用间隙。时间线能解释启动与分段开销，但不提供
+本作业所需的全部 DRAM/SM 性能计数器。采集区间参数见
+[Nsight Systems 用户指南](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)。
+
+Nsight Compute 路径为 `/opt/nvidia/nsight-compute/2025.1.1/ncu`。
+本次已实际尝试采集，但返回 `ERR_NVGPUCTRPERM`；宿主机
+`RmProfilingAdminOnly=1` 限制硬件计数器访问，因此没有获取到 DRAM/SM 利用率。
+这个权限需要宿主机管理员处理，不能通过容器内安装工具或修改 Python 代码修复。
+下面保留复现命令；在当前受限环境中预期复现权限错误，获得权限后才会生成可分析报告：
 
 ```bash
 mkdir -p results
@@ -213,34 +254,43 @@ NCU=/opt/nvidia/nsight-compute/2025.1.1/ncu
 "$NCU" --import results/prefill_ncu.ncu-rep --page details
 ```
 
-优先关注 kernel 时间、SM/DRAM throughput、寄存器、共享内存和 occupancy。
+获得有效报告后，优先关注 kernel 时间、SM/DRAM throughput、寄存器、共享内存和 occupancy。
 Prefill 重点检查融合后是否减少 DRAM 流量，以及更大的 tile 是否导致资源压力；
 decode 重点检查单 head 的并行度是否不足，以及 split 后的主核节省是否覆盖合并成本。
 `--set full` 可能多次重放 kernel，profiling 的运行总时长不能作为普通 benchmark 延迟。
 参数说明见 [Nsight Compute CLI](https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html)。
 
-若环境提供可运行的 `nsys`，可查看 CUDA 调用与 kernel 的时间线：
-
-```bash
-nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --capture-range=cudaProfilerApi --capture-range-end=stop -o results/decode_nsys python benchmarks/profile_attention.py --stage decode --backend triton --shape 1,1,16384,64 --iterations 10
-nsys stats results/decode_nsys.nsys-rep
-```
-
-若 `nsys` 不在 PATH，可将命令名替换为安装目录中的实际可执行文件。
-本教程不把“找到二进制文件”视为采集成功；以运行日志和生成的报告为准。
-遇到驱动、容器权限或工具版本问题时，应在实验记录中保留错误及已验证的替代分析，
-不能补写不存在的计数器数据。采集区间参数见 [Nsight Systems 用户指南](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)。
+本次分析采用已获得的 Nsight Systems 时间线及明确标注的流量模型，
+保留 NCU 权限错误记录，不将有效带宽换算值冒充硬件计数器测量。
 
 ## 8. 自己做一轮优化实验
 
 建议每轮只改变一个因素，记录形状、正确性结果和相同计时模式下的延迟。
+
+仓库提供可直接复现的有界配置实验：
+
+```bash
+python benchmarks/tune_attention.py --stage all --output results/tuning
+python benchmarks/tune_attention.py --stage prefill --shape 4,32,1024,64 --output results/tuning_prefill_custom
+python benchmarks/tune_attention.py --stage decode --shape 1,1,16384,64 --output results/tuning_decode_custom
+```
+
+默认实验共尝试 66 组配置，64 组正确性检查和计时通过；另外 2 组超过共享内存限制。
+成功结果写入 `tuning.csv`，失败原因单独写入 `tuning_failures.csv`，JSON 同时保留两者。
+失败配置不参与性能排名，也不会成为默认配置。这是手动执行的离线实验，
+默认 Attention 调用不执行这些搜索。
+
+实验先验证每个配置，再通过 CUDA graph 测量。输出预先分配，decode 中间缓冲的 GPU
+读写和合并 kernel 包含在图重放中，Python 分配与启动开销不包含；
+因此这份数据适合比较 tile/partition，不应与普通 event 计时列直接混用。
 
 1. Prefill：读取 `configuration()`，比较 `BLOCK_M/BLOCK_N`、warp 数和 pipeline stages。
    内部 `launch(..., config=(M,N,warps,stages))` 支持显式实验配置；较大的 tile 可能提高复用，
    也可能提高寄存器和共享内存占用。
 2. Decode：内部 `launch(..., split_size=..., block_n=...)` 支持控制每段长度与 KV tile。
    同时测 `B×H=1` 与较大 B/H，观察并行度需求的差异。
-3. 保留没有收益的尝试。使用 ncu 指标或启动次数解释变化，再决定是否修改默认配置。
+3. 保留没有收益的尝试。本次可用 Nsight Systems 的启动次数、kernel 时间和资源超限记录解释变化；
+   若以后取得 NCU 权限，再补充硬件指标，然后决定是否修改默认配置。
    本实现没有运行时大规模 autotune，避免编译搜索影响作业的单测例时间限制。
 
 修改后重新运行完整正确性测试和相关 benchmark，再将结论写入 `PROCESS.md` 与 `REPORT.md`。

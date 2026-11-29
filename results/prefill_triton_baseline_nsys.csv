@@ -1,0 +1,12 @@
+Generating SQLite file results/prefill_triton_baseline.sqlite from results/prefill_triton_baseline.nsys-rep
+Processing [results/prefill_triton_baseline.sqlite] with [/opt/nvidia/nsight-compute/2025.1.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]...
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+42.2,4317284,5,863456.8,864506.0,861019,864859,1729.7,softmax_kernel
+30.2,3093044,5,618608.8,618615.0,617655,619831,791.0,score_kernel
+27.5,2817622,5,563524.4,561886.0,555615,573437,6687.5,value_kernel
+
+Processing [results/prefill_triton_baseline.sqlite] with [/opt/nvidia/nsight-compute/2025.1.1/host/target-linux-x64/reports/cuda_api_sum.py]...
+Time (%),Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+98.4,9334250,1,9334250.0,9334250.0,9334250,9334250,0.0,cudaDeviceSynchronize
+1.5,141247,15,9416.5,5889.0,4489,51839,11908.2,cuLaunchKernelEx
+0.1,8153,1,8153.0,8153.0,8153,8153,0.0,cuProfilerStart

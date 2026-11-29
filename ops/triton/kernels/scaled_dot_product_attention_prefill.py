@@ -64,8 +64,12 @@ def configuration(length, dim):
     if length <= 32:
         return (16, 32, 4, 2)
     if dim <= 64:
+        if length >= 512:
+            return (128, 64, 4, 3)
         return (64, 64, 4, 3)
     if dim <= 128:
+        if length >= 512:
+            return (128, 64, 8, 3)
         return (32, 64, 4, 3)
     return (32, 32, 4, 2)
 

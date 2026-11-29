@@ -11,3 +11,10 @@
 - NCU 实际运行遇到宿主机 `ERR_NVGPUCTRPERM`（`RmProfilingAdminOnly=1`），不能获取 DRAM/SM 硬件计数器；转用 Nsight Systems 时间线及明确标注的有效带宽模型。
 - 扩展后 80 项 GPU 正确性测试全部通过（含 D=257 和额外分区尾部）。独立 SDPA 诊断确认异常依赖 dtype/形状：默认后端 18 组中 5 组非有限，数学后端 18 组均正常。
 - Nsight Systems 成功采集预热后 prefill kernel 时间线；正在执行有界配置实验，随后生成最终性能表及报告。
+- 首个正确性里程碑已提交并推送 GitHub：`2157e84`。
+- 有界调参共 66 个配置，64 个通过正确性并完成计时，2 个 D=128、大 N 配置因共享内存超限被拒绝；失败记录单独保存。扩大 prefill 查询块，decode 按历史长度取整避免新 token 导致分区翻倍，并增加小 head 场景分区上限。
+- 新配置回归：80/80 测试通过；事件计时与 CUDA Graph 各保存 46 项结果。事件计时 L=2048 的 prefill 为 928.768 us（147.98 TFLOPS），自写基线 8259.584 us；单 head T=16384 decode 为 18.432 us，基线 304.128 us。大 head 长 cache 的 split 额外收益接近零。
+- 最终 Nsight Systems 四组对照已采集：prefill 从三核转为一核；decode 增加 merge，但主核时间大幅下降。两组尾块 Compute Sanitizer 检查均为 0 errors。
+- `REPORT.md`、`TUTORIAL.md` 与两套性能图已完成并核对原始数据；负 scale 基准入口和 `main.py` 的两个阶段也通过补充运行。凭证文件始终不纳入 Git 或远程同步。
+- 交接入口：`python -m pytest -q tests/test_attention.py`；`python benchmarks/benchmark_attention.py`；`bash benchmarks/run_profiles.sh`。Python 可执行路径为 `/root/miniconda3/bin/python`，详见教程。
+- 尚需本人处理：核实并签署 Honor Code、填写姓名学号和提交目录名。NCU 计数器采集需宿主机管理员开放权限；课程声明的其他依赖组合未验证。

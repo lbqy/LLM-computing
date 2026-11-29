@@ -215,7 +215,15 @@ def main(argv=None):
                 backends = backends + ["torch_sdpa_precat"]
             for shape in shapes:
                 inputs = make_inputs(stage, shape, DTYPES[args.dtype])
-                reference = make_callable(stage, "torch_sdpa", inputs, args.scale)()
+                if args.scale is not None and args.scale <= 0:
+                    # Some Torch 2.8 fused SDPA paths return NaN for nonpositive
+                    # scale. Keep custom-backend benchmarks usable with a
+                    # mathematical SDPA oracle; the timed backend stays intact.
+                    from torch.nn.attention import sdpa_kernel, SDPBackend
+                    with sdpa_kernel(SDPBackend.MATH):
+                        reference = make_callable(stage, "torch_sdpa", inputs, args.scale)()
+                else:
+                    reference = make_callable(stage, "torch_sdpa", inputs, args.scale)()
                 for backend in backends:
                     if backend == "torch_sdpa_precat" and stage == "prefill":
                         continue
