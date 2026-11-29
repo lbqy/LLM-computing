@@ -1,0 +1,290 @@
+% Problem Template
+% By frank_c1
+% Version 1.0 - Last Update at 2016/02/01
+% Copyright (c) 2016 All rights reserved.
+
+\documentclass{article}
+
+\usepackage{array}
+\usepackage{ulem}
+\usepackage{xeCJK}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{indentfirst}
+\usepackage{shorttoc}
+\usepackage{enumitem}
+\usepackage{clrscode}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\lstdefinestyle{interface}{
+  basicstyle=\small\ttfamily,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  rulecolor=\color{gray!30},
+  xleftmargin=0.05\linewidth,
+  xrightmargin=0.05\linewidth,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2\baselineskip}
+\renewcommand{\baselinestretch}{1.2}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\title{大模型计算-HW2}
+\date{\today}
+
+\begin{document}
+\newgeometry{top=5cm}
+\maketitle
+
+\section{作业背景}
+Attention 机制最初由 Google Brain 团队在 2017 年发表的论文《Attention Is All You Need》中提出\cite{vaswani2017attention}，旨在解决序列模型（如 RNN）在处理长序列时遇到的困难。该机制使模型能够动态关注输入序列的不同部分，从而提升机器翻译和文本生成等任务的性能。
+
+Attention 使用查询（Query）、键（Key）和值（Value）进行计算：先计算 Query 和 Key 的点积并进行缩放，再对每一行应用 Softmax 得到权重，最后对 Value 加权求和。
+
+\section{作业描述}
+\subsection{作业目标}
+通过本作业，你将熟悉用于设计 GPU 算子的编程语言，掌握算子优化的基本方法，并结合 GPU 体系结构进行初步的性能优化。在完成两个阶段的 Attention kernel 后，你还需要通过性能分析理解不同计算特征下的优化策略。
+
+\subsection{作业要求}
+代码须独立完成，可以讨论思路，但严禁抄袭，并需要签署 Honor Code（详见附件）。
+
+提交文件夹命名格式为“学号\_Attention\_姓名”，例如：2025310000\_Attention\_张三。
+
+评测将在 RTX 4090 GPU 上进行，运行环境以课程提供的推荐容器为准。请确保代码能够在该环境中正常运行。
+
+请注意提交截止日期，具体时间以网络学堂公布为准。
+
+禁止直接使用现成的 Attention 算子库作为最终结果。实现语言可以选择 CUDA、Triton 或 NineToothed（九齿）。三种语言的工作量和最终性能可能不同，请根据自身情况选择。CUDA 提供底层控制，适合进行深度优化；Triton 简化了 GPU kernel 的编写，便于快速原型开发；NineToothed 在 Triton 之上提供了更高层次的抽象。
+
+\subsection{作业任务：大模型推理中的Attention算子}
+\subsubsection{任务描述}
+Attention 的计算公式为：
+
+\begin{equation}
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V
+\end{equation}
+其中 $Q$、$K$、$V$ 为稠密矩阵或张量。Softmax 将每一行的分数转换为概率分布。对于向量 \( x = [x_1, \dots, x_n] \)，
+\begin{equation}
+\text{softmax}(x_i) = \frac{e^{x_i}}{\sum_{j=1}^n e^{x_j}}
+\end{equation}
+
+在大模型推理中，prefill 阶段和 decode 阶段的 Attention 存在差异：prefill 阶段处理完整输入序列，主要计算矩阵乘法（GEMM）；decode 阶段逐 token 生成，利用 KV cache（Key-Value cache，即预先保存的 Key 和 Value）避免重复计算历史 token，其中矩阵乘法退化为向量-矩阵乘法（GEMV）。在本作业的 decode 接口中，你不需要管理 KV cache；历史 cache 会由调用方生成并作为参数传入。在实际推理引擎中，cache 的分配、更新和布局也需要额外管理。
+
+基本实现以及标准的输入输出接口可参考作业代码仓库的ops/base/impl.py部分。
+
+本作业要求在单 GPU 节点上分别实现并优化 prefill 阶段和 decode 阶段的 Attention，占课程总成绩的 12\%。
+
+\subsubsection{任务定义和接口}
+
+\textbf{PREFILL}
+
+Prefill 阶段输入完整的 Query、Key、Value：
+\begin{itemize}[leftmargin=2.5em]
+  \item $Q,K,V$ 的形状均为 $[B,H,L,D]$；
+  \item 输出 $O$ 的形状为 $[B,H,L,D]$；
+  \item 测试数据为 CUDA 上的连续 tensor，通常使用 \texttt{float16}；实现可以在
+        float32 中累加以提高数值稳定性。
+\end{itemize}
+
+Python 适配层的函数名为：
+\begin{lstlisting}[style=interface]
+scaled_dot_product_attention_prefill(q, k, v, scale=None) -> o
+\end{lstlisting}
+
+\textbf{DECODE 和 KV Cache}
+
+Decode 阶段只计算一个新 token。输入形状为：
+\begin{itemize}[leftmargin=2.5em]
+  \item $Q\in\mathbb{R}^{B\times H\times 1\times D}$；
+  \item 新 token 的 $K,V\in\mathbb{R}^{B\times H\times 1\times D}$；
+  \item 历史缓存 $K_{\rm past},V_{\rm past}\in\mathbb{R}^{B\times H\times T\times D}$；
+  \item 输出 $O\in\mathbb{R}^{B\times H\times 1\times D}$。
+\end{itemize}
+
+逻辑上，decode 使用
+\begin{equation}
+  K_{\rm all}=\operatorname{cat}(K_{\rm past},K,\text{dim}=-2),\qquad
+  V_{\rm all}=\operatorname{cat}(V_{\rm past},V,\text{dim}=-2),
+\end{equation}
+再计算 $\operatorname{softmax}(sQK_{\rm all}^{\mathsf T})V_{\rm all}$。作业接口把历史 cache 和新 token 分开传入。
+
+函数名为：
+\begin{lstlisting}[style=interface]
+scaled_dot_product_attention_decode(
+    q, k, v, past_k, past_v, scale=None
+) -> o
+\end{lstlisting}
+
+
+\subsubsection{统一约定和正确性检验}
+
+仓库评测的是无 mask、无 dropout、非 causal 的 scaled dot-product attention。不需要自行添加 causal mask、padding mask、dropout、GQA/MQA head 重排或 RoPE；这些
+逻辑不属于本次 kernel 的接口。$B$、$H$、$D$ 在同一次调用的各个 tensor 之间一致，长度
+可能不是 tile 大小的整数倍，因此边界必须用 mask 正确处理。不得修改输入 tensor，
+也不得依赖固定的 $B,H,L,T,D$ 才能得到正确结果。
+
+如果你希望探索 causal attention 或 GQA，请在报告中作为额外实验单独说明，并保证
+提交的默认函数仍然遵守上述接口。
+
+我们推荐按照以下顺序完成作业：
+
+\begin{enumerate}[leftmargin=2.5em]
+  \item 实现 prefill kernel，并通过适配层返回正确的 $[B,H,L,D]$ 输出。
+  \item 实现 decode kernel，正确读取分离的 KV cache，并通过适配层返回输出。
+  \item 为两个阶段分别做至少一轮有依据的优化（不做优化只能获得基础正确性分数）。优化不限定为 FlashAttention，也不要求一定使用 online softmax；应根据 profiling 结果选择优化方向。
+  \item 提交一份实验报告，解释算法、优化决策、正确性结果和性能数据。
+\end{enumerate}
+
+作业评测会使用浮点数进行验证。若使用数学等价但数值不同的算法，可适当放宽精度要求，并在报告中注明。参考实现可以使用 \texttt{ops/base/impl.py} 和
+\texttt{torch.nn.functional.scaled_dot_product_attention}\cite{pytorchsdpa} 交叉检查。
+
+
+使用课堂提及的 nsys、ncu 等工具进行性能分析，并据此优化代码。报告中需包含 TFLOPS、内存带宽利用率等性能指标，并比较基线版本与优化版本。
+
+\subsubsection{运行方法}
+
+* Cuda：需要使用torch extension来将cuda算子编译成对应的python库，从而进一步在python框架的评测代码中调用，在/ops/cuda/kernels目录下，运行python setup.py install来安装你完成的算子即可，在外部运行时python main.py --stage [prefill/decode] --backends cuda 测试查看性能。
+参考的编译运行指令如下：\begin{verbatim}
+cd ops/cuda/kernels
+TORCH_CUDA_ARCH_LIST=8.9 python setup.py build_ext --inplace
+cd ../..
+python main.py --stage prefill --backends cuda
+\end{verbatim}
+
+课程的 RTX 4090 对应 compute capability 8.9。其他 GPU 应设置相应的
+\texttt{TORCH\_CUDA\_ARCH\_LIST}；不要把某一台机器的架构值硬编码到提交中。
+
+* Triton：在/ops/triton/kernels目录下，完成对应算子的实现即可，在运行时选择python main.py --stage [prefill/decode] --backends triton 测试查看性能。
+
+* 九齿：在/ops/ninetoothed/kernels目录下，完成对应算子的实现即可，在运行时选择python main.py --stage [prefill/decode] --backends ninetoothed 测试查看性能。
+
+\subsection{作业评分}
+
+\subsubsection{Attention算子优化80\%（prefill阶段和decode阶段的算子实现各占40\%）}
+使用上述三种任一语言实现算子满足基本正确性要求以后，即可获得对应模块70\%的性能分。剩余30\%的分数将对所有提交同学的性能进行排名以后，结合评估代码质量和可读性给出，注意三种语言实现将\textbf{统一排名}。注意由于涉及到自动调优，要求程序单测例的\textbf{自动调优时间不得超过15min}，如果超过时限本测例不得分。
+
+\subsubsection{性能分析报告20\%}
+1. 报告需要详细描述Attention算子采取的优化手段，以及在代码中对应的部分。并且能够通过使用性能工具或者性能模型解释目前取得的性能结果。
+2. 进一步讨论分析可能出现的复杂情形，对于一些没有取得性能提升的优化行为，如果能够解释其原理并进行分析，可以酌情加分。
+\subsection{作业提示}
+优先确保正确性，并消除冗余计算，例如避免不必要的转置或同步操作。
+
+可参考其他开源仓库中的Flash Attention实现，但须在HONOR-CODE.md文件中注明来源，以及和同学讨论的情况。具体要求参考\url{https://lab.cs.tsinghua.edu.cn/rust/plagiarism/}。
+
+优化矩阵乘法模块，例如采用共享内存tiling、warp级优化，或参考CUTLASS库的思路（但不可直接使用）。prefill阶段和decode阶段瓶颈不同，针对不同的计算通信比采用不同的优化策略。
+
+下面的内容是建议，不是额外的功能清单。先把接口和边界处理做好，再根据 profiling
+结果决定是否采用其中的思路。
+
+\subsection{Online softmax}
+
+为了说明 FlashAttention 一类方法为什么能够减少显存读写，先看直接实现
+scaled dot-product attention 时会发生什么。假设 Query 的长度为 $L$，Key 和 Value
+的长度为 $S$，head dimension 为 $D$。计算
+\begin{equation}
+  Z = QK^\mathsf{T}
+\end{equation}
+时，会得到一个形状为 $[L,S]$ 的分数矩阵 $Z$：第 $i$ 行第 $j$ 列表示第 $i$ 个
+Query 与第 $j$ 个 Key 的缩放点积。接着对 $Z$ 的每一行做 Softmax，得到同样为
+$[L,S]$ 的概率矩阵 $P$，最后计算 $O=PV$。因此，直接实现至少需要把 $Z$ 或 $P$
+写入显存，并在后续计算中再次读出；当 $L$ 和 $S$ 较大时，这个中间矩阵的空间和
+访存开销都很高。
+
+Online softmax 的思路是把 Key 和 Value 按列切成 tile。每次只计算一小块分数
+\(Z_{i,j}=Q_iK_j^\mathsf{T}\)，不把完整的 $L\times S$ 矩阵写回显存。为了让分块
+计算与完整 Softmax 的结果一致，对每个 Query 行维护三个量：当前已经处理部分的
+最大分数 $m$、经过缩放的指数和 $\ell$，以及已经归一化的部分输出 $o$。开始处理
+一行时初始化为
+\begin{equation}
+  m=-\infty,\qquad \ell=0,\qquad o=0.
+\end{equation}
+
+对于一个新的 Key tile，先将越界位置的分数设为 $-\infty$，然后令
+$m_{\rm tile}$ 为该 tile 每一行的最大值，并计算新的行最大值
+$m_{\rm new}=\max(m_{\rm old},m_{\rm tile})$。在新的最大值下，旧 tile 和新 tile
+的指数项分别需要乘上不同的缩放因子：
+\begin{align}
+  \alpha &= e^{m_{\rm old}-m_{\rm new}},
+  &p_j &= e^{z_j-m_{\rm new}}.
+\end{align}
+其中 $z_j$ 是当前 tile 中某一行的分数。于是可以更新指数和与输出：
+\begin{align}
+  \ell_{\rm new} &= \alpha\ell_{\rm old}+\sum_j p_j,\\
+  o_{\rm new} &=
+  \frac{\alpha\ell_{\rm old}o_{\rm old}+\sum_j p_jv_j}
+       {\ell_{\rm new}}.
+\end{align}
+完成所有 Key tile 后，$o$ 就是完整 Softmax 后的 Attention 输出。这个递推的关键
+是始终减去当前行的最大值，因此不会直接计算很大的 $e^{z_j}$，数值上比先求完整
+分数矩阵再做 Softmax 更稳定。实现时需要特别注意：如果你保存的是未归一化的
+输出累加量，更新公式会略有不同；上面的公式假设 $o_{\rm old}$ 已经除以
+旧的 $\ell_{\rm old}$。
+
+Prefill 中通常同时处理多行 Query 和多个 Key tile；decode 中 Query 长度为 1，
+但仍然可以沿着长度为 $T+1$ 的 KV cache 分块处理。这样 decode kernel 不需要先
+拼接 $K_{\rm past}$ 和新 $K$，也不需要保存长度为 $T+1$ 的分数矩阵。Online softmax
+只是可选的优化方向；直接保存分数矩阵的实现同样可以作为正确的起点，报告中应
+说明两种实现的空间、访存和性能差异。
+
+\subsection{Prefill 优化方向}
+
+Prefill 的 $QK^\mathsf{T}$ 和 $PV$ 都具有比较高的计算密度。可以从以下问题开始
+分析：
+\begin{itemize}[leftmargin=2.5em]
+  \item 如何让 Q、K、V 的读取合并，并让重复使用的数据停留在 SRAM 或寄存器中；
+  \item $BLOCK\_SIZE\_M$、$BLOCK\_SIZE\_N$、warp 数和 pipeline stages 如何影响
+        occupancy、寄存器压力和内存管理；
+  \item 是否值得避免 $L\times S$ 中间张量，以及这样做对寄存器和访存的影响；
+  \item 如何处理 $L$、$D$ 不是 tile 大小整数倍的边界。
+\end{itemize}
+
+\subsection{Decode 优化方向}
+
+Decode 的 Query 长度固定为 1，计算常常受 KV cache 读取和并行度限制。可以分析：
+\begin{itemize}[leftmargin=2.5em]
+  \item 一个 program 是否能隐藏 KV cache 的访存延迟；
+  \item 是否需要沿 Key 长度切分，再对多个 partial result 做归约；
+  \item 如何让相邻线程访问连续的 head dimension，并控制中间状态的大小；
+  \item $T$ 较短和较长时是否应采用不同的配置。
+\end{itemize}
+
+这些只是分析入口，不要求所有人使用同一种算法。报告应结合实际测量说明你的
+选择，不需要为了使用某个术语而强行改写算法。
+
+\textbf{如遇问题，请及时与教师和助教沟通}。建议在实现前先画出计算流程图，并从小规模输入开始逐步调试。
+
+\section{提示和参考资料}
+
+注意力的基本定义可以参考原始 Transformer 论文\cite{vaswani2017attention}。FlashAttention 和
+FlashAttention-2 介绍了分块计算、I/O 感知和 online softmax 等优化思路
+\cite{dao2022flashattention,dao2023flashattention2}，但不要求照搬其中的实现。
+
+Triton 的官方文档和教程适合用来查阅 kernel、tile、mask 和 autotune 的接口
+\cite{triton2024}；NineToothed 的文档和示例仓库中也有对应的 Triton 与 NineToothed
+代码可供参考\cite{ninetoothed2026}：
+\begin{center}
+\url{https://github.com/InfiniTensor/ninetoothed-examples/}
+\end{center}
+
+PyTorch 的 scaled dot-product attention 文档可以用来核对函数语义和输入输出形状
+\cite{pytorchsdpa}。参考公开代码或与同学讨论时，请在 \texttt{HONOR-CODE.md} 中
+注明来源和具体使用方式；不得直接将现成的 Attention kernel 作为本作业结果。
+
+
+\bibliographystyle{plain}
+\bibliography{ref}
+
+\end{document}

@@ -1,0 +1,5 @@
+# Tested remote environment; no optional NineToothed/Transformers dependency.
+torch==2.8.0
+triton==3.4.0
+pytest>=8,<9
+matplotlib>=3.7

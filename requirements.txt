@@ -1,0 +1,6 @@
+ninetoothed==0.26.0
+torch==2.13.0
+matplotlib
+pandas
+transformers
+radon
